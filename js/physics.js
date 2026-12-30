@@ -8,7 +8,7 @@ const CLUBS = [
   { id: 'SW', name: 'Sand wedge', carry: 84, launch: 34, lift: .0037, zone: 1.14, wedge: true, sand: true }, { id: 'LW', name: 'Lob wedge', carry: 62, launch: 42, lift: .0037, zone: 1.14, wedge: true, sand: true },
   { id: 'P', name: 'Putter', putt: true, carry: 0, launch: 0, lift: 0, zone: 1 }
 ];
-const SHOTS = { normal: { name: 'Normal', carry: 1, launch: 1, lift: 1 }, punch: { name: 'Punch', carry: .8, launch: .55, lift: .7 }, lob: { name: 'Lob', carry: .86, launch: 1.3, lift: 1.08 } };
+const SHOTS = { normal: { name: 'Normal', carry: 1, launch: 1, lift: 1 }, punch: { name: 'Punch', carry: .8, launch: .55, lift: .7 }, lob: { name: 'Lob', carry: .86, launch: 1.3, lift: 1.08 }, chip: { name: 'Chip', carry: .42, launch: .5, lift: .5 } };
 // dist: distance kept. zone: sweet spot kept. spin: spin kept.
 function lieInfo(kind, club, course) {
   const L = {

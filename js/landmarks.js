@@ -67,5 +67,6 @@ const LOOK = {
   shirt: [0xf4f2ea, 0xd83a2e, 0x2f6fc0, 0x2f8a52, 0xffce1f, 0xf07aa6, 0x7a4ab0, 0x22262a], legs: [0x27364a, 0xc8b48c, 0x22262a, 0xf0eee6, 0x7a8288, 0x9a3a34],
   hatc: [0xffce1f, 0xf4f2ea, 0xd83a2e, 0x2f6fc0, 0x2f8a52, 0x22262a, 0xf07aa6], ball: [0xffffff, 0xffe23a, 0xff7a3a, 0xff5a9a, 0x5ad0ff, 0x8af05a]
 };
+const HAIRS = { short: 'Short', pony: 'Ponytail', long: 'Long', bun: 'Bun' }, BOTTOMS = { long: 'Trousers', shorts: 'Shorts', skirt: 'Skirt' };
 const HATS = { cap: 'Cap', visor: 'Visor', bucket: 'Bucket', flat: 'Flat cap', beanie: 'Bobble hat', none: 'No hat' };
-const newLook = i => ({ skin: [2, 0, 4, 1][i], hair: [1, 3, 0, 4][i], shirt: [0, 1, 2, 3][i], legs: [0, 1, 3, 2][i], hat: ['cap', 'visor', 'bucket', 'flat'][i], hatc: [0, 1, 3, 5][i], ball: [0, 1, 4, 3][i], left: false });
+const newLook = i => ({ skin: [2, 0, 4, 1][i], hair: [1, 3, 0, 4][i], shirt: [0, 1, 2, 3][i], legs: [0, 1, 3, 2][i], hat: ['cap', 'visor', 'bucket', 'flat'][i], hatc: [0, 1, 3, 5][i], ball: [0, 1, 4, 3][i], left: false, sex: ['m', 'f', 'm', 'f'][i], style: ['short', 'pony', 'short', 'long'][i], bottom: ['long', 'skirt', 'shorts', 'long'][i] });
