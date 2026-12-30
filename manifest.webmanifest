@@ -1,13 +1,13 @@
 {
-  "name": "Foul Weather Golf",
-  "short_name": "Foul Golf",
-  "description": "3D golf in bad weather. Six courses, 108 holes, up to four players on one phone.",
+  "name": "Full Send Golf",
+  "short_name": "Full Send Golf",
+  "description": "3D golf for phones. Six courses, 108 holes, up to four players on one phone.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#2c5a34",
-  "theme_color": "#16191a",
+  "background_color": "#0f5138",
+  "theme_color": "#0f5138",
   "categories": [
     "games",
     "sports"

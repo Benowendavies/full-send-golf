@@ -1,4 +1,4 @@
-# Foul Weather Golf
+# Full Send Golf
 
 A 3D golf game for phones: six 18-hole courses, changing weather, and up to four players on one phone.
 
