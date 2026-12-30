@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Foul Weather Golf</title>
+<meta name="claude:search" content="A 3D golf game for phones. Pull back and swipe up with a thumb to swing, choose from 13 clubs, shape shots and read the wind across six 18-hole courses: seaside links, desert canyon, volcanic island, snowy alps, autumn woodland and a cherry blossom valley. Play 9 or 18 holes alone or pass the phone between up to four named golfers you can dress. Mobile sports game, golf simulator, multiplayer.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#16191a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Foul Golf"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<style>
+@font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Barlow;font-weight:700;font-display:swap;src:url(fonts/barlow-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format('woff2')}
+:root{color-scheme:light;--y:#ffce1f;--ink:#16191a;--w:#fff;--mut:#5b6264;--line:#dfe2e0;--deck:326px;--num:"Barlow Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#16191a;position:fixed;inset:0}
+body{color:var(--ink);font:500 15px/1.35 Barlow,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+button{font:600 15px/1.1 Barlow,system-ui,sans-serif;color:inherit;background:none;border:0;padding:0;min-height:44px;min-width:44px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #1b6cff;outline-offset:2px}[hidden]{display:none!important}
+#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#hud{position:absolute;inset:0;pointer-events:none}#hud>*{pointer-events:auto}
+#board{position:absolute;left:10px;top:10px;background:var(--y);border-radius:6px;padding:7px 11px 8px;box-shadow:0 2px 0 rgba(0,0,0,.28);min-width:132px;pointer-events:none}
+#bWho{display:flex;align-items:center;gap:6px;font:700 17px/1.1 var(--num);margin:0 0 4px}#bWho i{width:13px;height:13px;border-radius:50%;border:2px solid var(--ink)}
+#board b{display:block;font:700 21px/1 var(--num)}#board p{margin:2px 0 0;font:600 15px/1.15 var(--num)}
+#board .d{font:700 42px/.95 var(--num);margin-top:5px}#board .d small{font-size:17px}
+#side{position:absolute;right:10px;top:10px;width:88px;display:grid;gap:7px}
+#side button{background:rgba(22,25,26,.82);color:#fff;border-radius:6px;overflow:hidden;display:block;width:100%}
+#map{display:block;width:88px;height:142px}
+#wind{padding:6px 4px 7px;text-align:center;pointer-events:none;background:rgba(22,25,26,.82);color:#fff;border-radius:6px}
+#wind svg{width:38px;height:38px;display:block;margin:0 auto}#wind b{font:700 20px/1 var(--num);display:block}#wind span{font-size:13px;line-height:1.1;display:block}
+#tag{position:absolute;left:0;top:0;pointer-events:none;background:var(--w);font:700 16px/1 var(--num);padding:4px 7px;border-radius:4px;white-space:nowrap;will-change:transform}
+#tag:after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-top-color:#fff;border-bottom:0}
+#toast{position:absolute;left:12px;right:106px;top:25%;pointer-events:none;color:#fff;opacity:0;transition:opacity .25s;text-shadow:0 2px 10px rgba(0,0,0,.65)}
+#toast.on{opacity:1}#toast b{display:block;font:700 44px/1 var(--num)}#toast span{font-weight:600;font-size:17px}
+#deck{position:absolute;left:0;right:0;bottom:0;height:var(--deck);background:var(--w);padding:9px 12px 12px;display:grid;grid-template-rows:56px 52px minmax(0,1fr);gap:8px;transition:transform .3s;touch-action:none}
+#deck.off{transform:translateY(102%)}
+#lie{display:flex;gap:10px;align-items:center;overflow:hidden}#lie>div{flex:1}#lie b{font:700 18px/1.05 var(--num);display:block}#lie span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.25;color:var(--mut)}
+#drop{background:var(--ink);color:#fff;border-radius:6px;padding:0 12px;min-height:40px;font-size:14px;flex:none}
+#clubs{display:flex;gap:6px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;margin:0 -12px;padding:0 12px;overscroll-behavior:contain}#clubs::-webkit-scrollbar{display:none}
+#clubs button{flex:none;width:58px;border-radius:6px;background:#eef0ee;padding:6px 2px;touch-action:pan-x;font:600 13px/1.1 Barlow,sans-serif;color:var(--mut)}#clubs b{display:block;font:700 22px/1 var(--num);color:var(--ink)}
+#clubs button[aria-pressed=true]{background:var(--y);color:var(--ink)}
+#ctl{min-height:0;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:72px minmax(0,1fr) 72px;gap:9px}
+#ctl>div{display:grid;gap:7px;grid-template-rows:repeat(3,minmax(0,1fr))}#ctl>div button{background:#eef0ee;border-radius:6px;min-height:0;font-size:14px;width:100%}
+#ctl svg{width:24px;height:24px;display:block;margin:0 auto 1px}#ctl .r{grid-template-rows:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+#spin{grid-row:span 2;display:grid;place-content:center;justify-items:center;touch-action:none;background:#eef0ee;border-radius:6px;font-size:13px;font-weight:600;gap:3px}#ball{width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 38% 30%,#fff,#e6e8e6 65%,#bfc4c2);position:relative;box-shadow:0 1px 3px rgba(0,0,0,.35);touch-action:none}
+#dot{position:absolute;width:16px;height:16px;margin:-8px;left:50%;top:50%;border-radius:50%;background:#d8281e}
+#pad{width:100%;height:100%;display:block;border-radius:8px;touch-action:none}
+#fly{position:absolute;left:10px;right:10px;bottom:18px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.7)}#fly b{font:700 40px/1 var(--num);display:block}#fly span{font-weight:600}
+#home{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+#home h1{font:700 clamp(44px,13vw,70px)/.86 var(--num);color:#fff;margin:18px 16px 0;text-shadow:0 3px 18px rgba(0,0,0,.45);max-width:6em}
+.card{pointer-events:auto;background:var(--w);padding:12px 16px 14px;display:grid;gap:10px;max-height:100%;overflow-y:auto;touch-action:pan-y}
+#tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:-12px -16px 0;gap:1px;background:#cfd4d0}#tabs button{min-height:44px;font:700 19px/1 var(--num);background:#e6e9e6;color:var(--mut)}#tabs button[aria-pressed=true]{background:var(--y);color:var(--ink)}
+.card p{margin:0}.card h2{font:700 25px/1 var(--num);margin:0}.card .m{color:var(--mut);font-size:14px}
+.seg{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;font-size:14px;font-weight:600}.seg+.seg{margin-top:5px}.seg>div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}.seg button{background:#eef0ee;border-radius:6px;font-size:14px}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+#team{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#team button{background:#eef0ee;border-radius:8px;padding:5px 3px 6px;min-height:84px;display:grid;justify-items:center;align-content:center}#team svg{width:40px;height:40px}#team b{font:700 17px/1.1 var(--num);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#team span{font-size:13px;color:var(--mut)}#team .add{background:none;box-shadow:inset 0 0 0 2px #cfd4d0}#team i{font:700 30px/1 var(--num)}
+#who{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}#nmw{pointer-events:auto;display:flex;align-items:center;gap:10px;align-self:flex-start;margin:14px;background:var(--y);border-radius:8px;padding:0 6px 0 14px;font:700 17px/1 var(--num)}#nm{font:700 26px/1 var(--num);height:50px;width:168px;border:0;background:#fff;border-radius:5px;padding:0 10px;margin:6px 0;color:var(--ink);-webkit-user-select:text;user-select:text;touch-action:manipulation}#nm::placeholder{color:#7b8284}#nm:focus{outline:3px solid var(--ink)}
+.parts{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:0 -16px;background:#e6e9e6}.parts button{font:700 17px/1 var(--num);color:var(--mut)}.parts button[aria-pressed=true]{background:var(--y);color:var(--ink)}.panel{min-height:98px;display:grid;gap:6px;align-content:center}.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.pick button{background:#eef0ee;border-radius:6px;font-size:14px}.pick button[aria-pressed=true]{background:var(--ink);color:#fff}.dots{display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}.dots button{display:grid;place-content:center;min-width:0}.dots i{width:32px;height:32px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22)}.dots [aria-pressed=true] i{outline:3px solid var(--ink);outline-offset:2px}
+.turn{display:flex;gap:12px;align-items:center}.turn svg{width:58px;height:58px;flex:none}
+.go{background:var(--y);border-radius:8px;min-height:56px;font:700 25px/1 var(--num);width:100%}.alt{background:#eef0ee;border-radius:8px;min-height:50px;width:100%}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+#sheet{position:absolute;inset:0;background:rgba(10,14,15,.5);display:flex;flex-direction:column;justify-content:flex-end}
+table{width:100%;border-collapse:collapse;font:600 18px/1 var(--num);table-layout:fixed}td,th{padding:7px 1px;white-space:nowrap;text-align:center;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left;width:62px;padding-right:4px}td:first-child{overflow:hidden;text-overflow:ellipsis}tr.m td{color:var(--mut)}td.u{color:#c9211a}td:last-child,th:last-child{background:#eef0ee}.big{font:700 56px/.9 var(--num)}
+#load{position:absolute;inset:0;background:#2c5a34;color:#fff;display:grid;place-content:center;text-align:center;padding:24px;transition:opacity .35s}#load.off{opacity:0;pointer-events:none}#load b{font:700 46px/.95 var(--num);display:block}#load span{font-size:17px;margin-top:8px;display:block}
+@media(max-width:350px){table{font-size:15px}th:first-child,td:first-child{width:50px}.parts button{font-size:15px}#tabs button{font-size:17px}}
+@media(max-height:700px) and (orientation:portrait){:root{--deck:290px}#map{height:112px}#home h1{font-size:42px;margin-top:14px;max-width:none}#team button{min-height:72px}#team svg{width:30px;height:30px}#cBlurb{display:none}#toast{top:20%}}
+@media(max-height:600px) and (orientation:portrait){#board{padding:5px 8px;min-width:0}#board b{font-size:17px}#board p{font-size:13px}#board .d{font-size:26px;margin-top:2px}#board .d small{font-size:14px}#map{height:88px}}
+@media(orientation:landscape){#deck{left:auto;top:0;width:316px;height:auto}#deck.off{transform:translateX(102%)}#side{right:326px;grid-template-columns:none}.off~#side,#side.wide{right:10px}#home,#who{flex-direction:row}#home .card,#who .card{width:min(420px,56vw);align-content:start}#sheet{align-items:flex-end}#sheet .card{width:min(440px,100%);min-height:100%;align-content:center}#board .d{font-size:32px}#map{height:112px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* clear of the notch and home bar when installed */
+:root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+#board{top:calc(10px + var(--st));left:calc(10px + var(--sl))}#side{top:calc(10px + var(--st))}#fly{bottom:calc(18px + var(--sb));left:calc(10px + var(--sl))}#home h1{padding-top:var(--st)}#nmw{margin-top:calc(14px + var(--st))}#sheet{padding-top:var(--st)}
+.card{padding-bottom:calc(14px + var(--sb))}
+@media(orientation:portrait){#deck{height:calc(var(--deck) + var(--sb));padding-bottom:calc(12px + var(--sb))}}
+@media(orientation:landscape){#deck{width:calc(316px + var(--sr));padding-right:calc(12px + var(--sr));padding-bottom:calc(12px + var(--sb))}#side{right:calc(326px + var(--sr))}.off~#side,#side.wide{right:calc(10px + var(--sr))}.card{padding-right:calc(16px + var(--sr))}#home h1,#nmw{margin-left:calc(16px + var(--sl))}}
+</style></head><body>
+<canvas id="gl" aria-label="3D view of the golf course"></canvas>
+<div id="hud" hidden>
+  <div id="board"><p id="bWho" hidden></p><b id="bHole"></b><p id="bPar"></p><div class="d" id="bDist"></div><p id="bElev"></p></div>
+  <div id="side"><button id="mapBtn" aria-label="Look at the landing area"><canvas id="map"></canvas></button>
+    <div id="wind"><svg viewBox="-20 -20 40 40"><g id="arrow"><path d="M0-17 10 3H4V16H-4V3H-10Z" fill="#ffce1f"/></g></svg><b id="wMph"></b><span id="wName"></span></div>
+    <button id="menuBtn">Menu</button></div>
+  <div id="tag"></div>
+  <div id="fly" hidden><div><span id="fLab">Distance</span><b id="fDist"></b></div><span>Hold to speed up</span></div>
+  <div id="deck" class="off">
+    <div id="lie"><div><b id="lName"></b><span id="lText"></span></div><button id="drop" hidden>Drop, +1</button></div>
+    <div id="clubs" role="group" aria-label="Clubs"></div>
+    <div id="ctl">
+      <div><button id="shot"></button><div id="spin"><div id="ball" role="slider" aria-label="Spin and shape: drag the dot" aria-valuenow="0" tabindex="0"><i id="dot"></i></div><span id="spinT">Spin</span></div></div>
+      <canvas id="pad" aria-label="Swing pad: pull down for power, then swipe up to hit"></canvas>
+      <div class="r"><button id="scout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span id="scoutT">Scout</span></button><button id="nl" aria-label="Aim left"><svg viewBox="0 0 24 24"><path d="M16 4 6 12l10 8Z" fill="currentColor"/></svg>Aim</button><button id="nr" aria-label="Aim right"><svg viewBox="0 0 24 24"><path d="M8 4l10 8L8 20Z" fill="currentColor"/></svg>Aim</button></div>
+    </div>
+  </div>
+</div>
+<div id="toast" role="status"><b></b><span></span></div>
+<div id="home" hidden><h1>Foul Weather Golf</h1><div class="card"><div id="tabs"></div><div><h2 id="cName"></h2><p id="cBlurb"></p><p class="m" id="cBest"></p></div><div id="team" role="group" aria-label="Players"></div><div id="opts"></div><div class="two"><button class="go" id="play">Tee off</button><button class="alt" id="cont" hidden></button></div></div></div>
+<div id="who" hidden><label id="nmw">Name<input id="nm" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label><div class="card" id="edit"></div></div>
+<div id="sheet" hidden><div class="card" id="sheetC"></div></div>
+<div id="load"><div><b>Foul Weather Golf</b><span id="loadT">Cutting the greens…</span></div></div>
+<script src="lib/three.min.js"></script>
+<script src="js/util.js"></script><script src="js/courses.js"></script><script src="js/holes-extra.js"></script><script src="js/courses-new.js"></script><script src="js/world.js"></script><script src="js/physics.js"></script><script src="js/audio.js"></script><script src="js/scene.js"></script><script src="js/details.js"></script><script src="js/landmarks.js"></script><script src="js/game.js"></script>
+<script>if('serviceWorker'in navigator&&/(^|\.)github\.io$|^localhost$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body></html>
